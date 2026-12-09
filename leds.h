@@ -3,6 +3,10 @@
 
 #include <Adafruit_NeoPXL8.h>
 
+// Smaller speed factor = faster pulses
+#define SPEED_FACTOR 4
+#define PULSE_LENGTH 256
+#define NUM_LEDS_PER_STRIP 90
 
 enum LedPosition {
     LED_LEFT_ARM,
@@ -11,8 +15,13 @@ enum LedPosition {
     LED_RIGHT_SIDE
 };
 
+enum LedAnimationType {
+    COLOR_PULSE,
+    ERROR_PULSE
+};
+
 void ledLoop1();
-void setupLeds();
+bool setupLeds();
 void setLedBrightness(uint8_t brightness);
 bool modifyLedBrightness(int16_t change);
 void pulseLeds(enum LedPosition position);
@@ -24,5 +33,6 @@ void pulseLedsRightArm();
 void pulseLedsLeftSide();
 void pulseLedsRightSide();
 void pulseAllLeds();
+void setLedAnimation(enum LedAnimationType animation);
 
 #endif

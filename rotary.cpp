@@ -15,20 +15,20 @@ Adafruit_seesaw ss;
 int32_t encoder_position;
 int32_t modifier;
 
-void setupRotary() {
+bool setupRotary() {
   Serial.println("Looking for rotary");
   muxSelect(MuxI2CAddress::LEFT_ARM);
 
-  if (! ss.begin(SEESAW_ADDR)) {
+  if (!ss.begin(SEESAW_ADDR)) {
     Serial.println("Couldn't find rotary on default address");
-    while(1) delay(10);
+    return false;
   }
   Serial.println("rotary started");
   uint32_t version = ((ss.getVersion() >> 16) & 0xFFFF);
   if (version  != 5740){
     Serial.print("Wrong firmware loaded? ");
     Serial.println(version);
-    while(1) delay(10);
+    return false;
   }
   Serial.println("Found rotary 5740");
 
@@ -44,7 +44,7 @@ void setupRotary() {
 //   Serial.println("Turning on interrupts");
 //   ss.enableEncoderInterrupt();
 //   ss.setGPIOInterrupts((uint32_t)1 << SS_SWITCH_UP, 1);
-
+  return true;
 }
 
 void readRotary() {

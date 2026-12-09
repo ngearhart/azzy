@@ -11,7 +11,7 @@
 
 #define SEESAW_ADDR      0x49
 
-void setupRotary();
+bool setupRotary();
 void readRotary();
 
 #endif

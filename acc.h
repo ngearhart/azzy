@@ -3,7 +3,7 @@
 
 #include "mux.h"
 
-void setupAccelerometers();
+bool setupAccelerometers();
 void readAccelerometers(enum MuxI2CAddress address, int delayMs, void (*callback)(void));
 
 #endif

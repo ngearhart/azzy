@@ -2,7 +2,7 @@
 
 Adafruit_DRV2605 drv;
 
-void setupHaptic()
+bool setupHaptic()
 {
     muxSelect(MuxI2CAddress::CENTER);
     bool started = false;
@@ -18,8 +18,7 @@ void setupHaptic()
     }
     if (!started)
     {
-        while (1)
-            delay(10);
+        return false;
     }
 
     drv.selectLibrary(1);
@@ -27,6 +26,7 @@ void setupHaptic()
     // I2C trigger by sending 'go' command
     // default, internal trigger when sending GO command
     drv.setMode(DRV2605_MODE_INTTRIG);
+    return true;
 }
 
 void playHapticEffect(uint8_t effect)

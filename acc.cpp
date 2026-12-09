@@ -10,28 +10,31 @@
 sensors_event_t prevEvent[4];
 
 // Corresponds to MuxI2CAddress
-Adafruit_LIS3DH imuSensor[4] = { Adafruit_LIS3DH(), Adafruit_LIS3DH(), Adafruit_LIS3DH(), Adafruit_LIS3DH() };
+Adafruit_LIS3DH imuSensor[4] = {Adafruit_LIS3DH(), Adafruit_LIS3DH(), Adafruit_LIS3DH(), Adafruit_LIS3DH()};
 
-void setupAccelerometer(enum MuxI2CAddress address)
+bool setupAccelerometer(enum MuxI2CAddress address)
 {
   Serial.print("Starting IMU at ");
   Serial.println(address);
   muxSelect(address);
   bool started = false;
-  for (uint8_t i = 0; i < 10; i++) {
-    if (imuSensor[address].begin(0x18)) {
+  for (uint8_t i = 0; i < 10; i++)
+  {
+    if (imuSensor[address].begin(0x18))
+    {
       started = true;
       break;
-    } else
+    }
+    else
     { // change this to 0x19 for alternative i2c address
       Serial.print("Couldnt start IMU (trying again) at ");
       Serial.println(address);
       delay(200);
     }
-  } 
-  if (!started) {
-    while (1)
-    yield();
+  }
+  if (!started)
+  {
+    return false;
   }
   Serial.print("LIS3DH IMU initialized at ");
   Serial.println(address);
@@ -64,14 +67,19 @@ void setupAccelerometer(enum MuxI2CAddress address)
   //   case LIS3DH_DATARATE_LOWPOWER_5KHZ: Serial.println("5 Khz Low Power"); break;
   //   case LIS3DH_DATARATE_LOWPOWER_1K6HZ: Serial.println("1.6 Khz Low Power"); break;
   // }
+  return true;
 }
 
-void setupAccelerometers()
+bool setupAccelerometers()
 {
   for (uint8_t i = 1; i < 4; i++)
   {
-    setupAccelerometer((MuxI2CAddress) i);
+    if (!setupAccelerometer((MuxI2CAddress)i))
+    {
+      return false;
+    }
   }
+  return true;
 }
 
 void readAccelerometers(enum MuxI2CAddress address, int delayMs, void (*callback)(void))
@@ -93,7 +101,6 @@ void readAccelerometers(enum MuxI2CAddress address, int delayMs, void (*callback
   }
   prevEvent[address] = event;
 
-  
   if (dx > ACC_TRIGGER_THRESHOLD || dy > ACC_TRIGGER_THRESHOLD || dz > ACC_TRIGGER_THRESHOLD)
   {
     Serial.print("Acc event addr=");

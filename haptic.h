@@ -10,7 +10,7 @@
 #define HAPTIC_MEDIUM_CLICK_60 23
 #define HAPTIC_SHORT_DOUBLE_CLICK_STRONG 27
 
-void setupHaptic();
+bool setupHaptic();
 void playHapticEffect(uint8_t effect);
 
 #endif
