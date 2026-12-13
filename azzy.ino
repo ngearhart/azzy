@@ -18,6 +18,7 @@ void setup(void) {
 
   modifyLedBrightness(INT8_MAX);
   pulseAllLeds();
+  // startLedTest();
   for (uint16_t i = 0; i < PULSE_LENGTH; i++) {
     updateLeds();
     delay(10);

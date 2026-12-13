@@ -180,8 +180,12 @@ void startLedTest()
 {
     pulseLeds(LedPosition::LED_LEFT_ARM);
     pulseLeds(LedPosition::LED_RIGHT_ARM);
+    pulseLeds(LedPosition::LED_LEFT_SIDE);
+    pulseLeds(LedPosition::LED_RIGHT_SIDE);
     timeEnd[0] = UINT32_MAX;
     timeEnd[1] = UINT32_MAX;
+    timeEnd[2] = UINT32_MAX;
+    timeEnd[3] = UINT32_MAX;
 }
 
 /// @brief Copy of pulseLed without param for callback passing
