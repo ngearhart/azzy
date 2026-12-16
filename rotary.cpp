@@ -15,6 +15,10 @@ Adafruit_seesaw ss;
 int32_t encoder_position;
 int32_t modifier;
 
+bool lastButtonState[8];
+bool buttonState[8];
+uint32_t lastDebounceTime[8];
+
 bool setupRotary()
 {
   Serial.println("Looking for rotary");
@@ -50,20 +54,44 @@ bool setupRotary()
   return true;
 }
 
+bool isButtonPressed(uint8_t buttonPin) {
+  uint32_t now = millis();
+
+  bool reading = ss.digitalRead(buttonPin);
+  // If the switch changed due to noise or pressing, reset the timer
+  if (reading != lastButtonState[buttonPin]) {
+    lastDebounceTime[buttonPin] = now;
+  }
+
+  // If the reading has stayed the same longer than the debounce delay, accept it
+  if ((now - lastDebounceTime[buttonPin]) > DEBOUNCE_DELAY) {
+    if (reading != buttonState[buttonPin]) {
+      buttonState[buttonPin] = reading;
+
+      if (!buttonState[buttonPin]) {  // Pullup - false => pressed
+        return true;
+      }
+    }
+  }
+
+  lastButtonState[buttonPin] = reading;
+  return false;
+}
+
 void readRotary()
 {
   muxSelect(MuxI2CAddress::LEFT_ARM);
-  if (!ss.digitalRead(SS_SWITCH_UP))
+  if (isButtonPressed(SS_SWITCH_UP))
   {
     Serial.println("UP pressed - Setting LED brightness to max");
     setLedBrightness(UINT8_MAX);
   }
-  if (!ss.digitalRead(SS_SWITCH_DOWN))
+  if (isButtonPressed(SS_SWITCH_DOWN))
   {
     Serial.println("DOWN pressed - Setting LED brightness to 0");
     setLedBrightness(0);
   }
-  if (!ss.digitalRead(SS_SWITCH_SELECT))
+  if (isButtonPressed(SS_SWITCH_SELECT))
   {
     if (isInfinitePulseRunning())
     {
@@ -76,12 +104,12 @@ void readRotary()
       startInfinitePulse();
     }
   }
-  if (!ss.digitalRead(SS_SWITCH_LEFT))
+  if (isButtonPressed(SS_SWITCH_LEFT))
   {
     Serial.println("LEFT pressed!");
     // playHapticEffect(HAPTIC_MEDIUM_CLICK_60);
   }
-  if (!ss.digitalRead(SS_SWITCH_RIGHT))
+  if (isButtonPressed(SS_SWITCH_RIGHT))
   {
     Serial.println("RIGHT pressed!");
     // playHapticEffect(HAPTIC_MEDIUM_CLICK_60);

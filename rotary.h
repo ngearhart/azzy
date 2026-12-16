@@ -11,6 +11,8 @@
 
 #define SEESAW_ADDR      0x49
 
+#define DEBOUNCE_DELAY 40
+
 bool setupRotary();
 void readRotary();
 
