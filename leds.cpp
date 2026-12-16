@@ -176,7 +176,7 @@ void updateLeds()
 }
 
 /// @brief Run LED pulse constantly
-void startLedTest()
+void startInfinitePulse()
 {
     pulseLeds(LedPosition::LED_LEFT_ARM);
     pulseLeds(LedPosition::LED_RIGHT_ARM);
@@ -186,6 +186,22 @@ void startLedTest()
     timeEnd[1] = UINT32_MAX;
     timeEnd[2] = UINT32_MAX;
     timeEnd[3] = UINT32_MAX;
+}
+
+/// @brief Stop the current animation
+void stopAnimation() {
+    uint32_t now = millis();
+    for (uint8_t i = 0; i < 4; i++) {
+        if (timeEnd[i] > now) {
+            timeEnd[i] = now + PULSE_LENGTH * SPEED_FACTOR;
+        }
+    }
+}
+
+/// @brief Check if the infinite pulse is running
+/// @return Whether the infinite pulse is running
+bool isInfinitePulseRunning() {
+    return timeEnd[0] == UINT32_MAX && timeEnd[1] == UINT32_MAX && timeEnd[2] == UINT32_MAX && timeEnd[3] == UINT32_MAX;
 }
 
 /// @brief Copy of pulseLed without param for callback passing
