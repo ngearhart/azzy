@@ -12,6 +12,8 @@ sensors_event_t prevEvent[4];
 // Corresponds to MuxI2CAddress
 Adafruit_LIS3DH imuSensor[4] = {Adafruit_LIS3DH(), Adafruit_LIS3DH(), Adafruit_LIS3DH(), Adafruit_LIS3DH()};
 
+enum MuxI2CAddress sensorAddresses[3] = {MuxI2CAddress::CENTER, MuxI2CAddress::LEFT_ARM, MuxI2CAddress::RIGHT_ARM};
+
 bool setupAccelerometer(enum MuxI2CAddress address)
 {
   Serial.print("Starting IMU at ");
@@ -72,9 +74,9 @@ bool setupAccelerometer(enum MuxI2CAddress address)
 
 bool setupAccelerometers()
 {
-  for (uint8_t i = 1; i < 4; i++)
+  for (enum MuxI2CAddress addr : sensorAddresses)
   {
-    if (!setupAccelerometer((MuxI2CAddress)i))
+    if (!setupAccelerometer(addr))
     {
       return false;
     }

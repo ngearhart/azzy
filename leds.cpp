@@ -3,7 +3,7 @@
 #include <Adafruit_NeoPXL8.h>
 
 int8_t LED_PINS[8] = {
-    LEFT_ARM_LED_PIN, RIGHT_ARM_LED_PIN, LEFT_SIDE_LED_PIN, RIGHT_SIDE_LED_PIN, 20, 21, 22, 23};
+    LEFT_ARM_LED_PIN,LEFT_SIDE_LED_PIN, RIGHT_ARM_LED_PIN, RIGHT_SIDE_LED_PIN, 20, 21, 22, 23};
 
 // Up to 65535
 // 65535 / 8 => roughly 1 watt per meter
