@@ -23,8 +23,10 @@ uint32_t lastDebounceTime[8];
 bool setupRotary()
 {
   Serial.println("Looking for rotary");
-  if (!muxIsPeripheralReady(MuxI2CAddress::LEFT_ARM))
+  if (!muxIsPeripheralReady(MuxI2CAddress::LEFT_ARM)) {
+    Serial.println("FAIL - Left arm is not connected");
     return false;
+  }
   muxSelect(MuxI2CAddress::LEFT_ARM);
 
   if (!ss.begin(SEESAW_ADDR))

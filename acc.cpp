@@ -19,8 +19,10 @@ bool setupAccelerometer(enum MuxI2CAddress address)
 {
   Serial.print("Starting IMU at ");
   Serial.println(address);
-  if (!muxIsPeripheralReady(address))
+  if (!muxIsPeripheralReady(address)) {
+    Serial.println("FAIL - Peripheral is not connected");
     return false;
+  }
   muxSelect(address);
   bool started = false;
   for (uint8_t i = 0; i < 10; i++)
