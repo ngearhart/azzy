@@ -33,6 +33,7 @@ void setup(void) {
     }
     delay(500);
   }
+  setLedAnimation(LedAnimationType::COLOR_PULSE);
 
   Serial.println("Setup complete");
 }

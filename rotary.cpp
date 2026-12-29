@@ -23,11 +23,10 @@ uint32_t lastDebounceTime[8];
 bool setupRotary()
 {
   Serial.println("Looking for rotary");
-  if (!muxIsPeripheralReady(MuxI2CAddress::LEFT_ARM)) {
+  if (!muxIsPeripheralReady(MuxI2CAddress::LEFT_ARM, SEESAW_ADDR)) {
     Serial.println("FAIL - Left arm is not connected");
     return false;
   }
-  muxSelect(MuxI2CAddress::LEFT_ARM);
 
   if (!ss.begin(SEESAW_ADDR))
   {
@@ -75,13 +74,12 @@ bool isButtonPressed(uint8_t buttonPin) {
 
 void readRotary()
 {
-  if (!muxIsPeripheralReady(MuxI2CAddress::LEFT_ARM)) {
+  if (!muxIsPeripheralReady(MuxI2CAddress::LEFT_ARM, SEESAW_ADDR)) {
     isRotarySetup = false;
     return;
   } else if (!isRotarySetup) {
     setupRotary();
   }
-  muxSelect(MuxI2CAddress::LEFT_ARM);
   if (isButtonPressed(SS_SWITCH_UP))
   {
     Serial.println("UP pressed - Setting LED brightness to max");

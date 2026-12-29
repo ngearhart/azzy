@@ -1,4 +1,5 @@
 #include "mux.h"
+#include "constants.h"
 #include "Wire.h"
 
 enum MuxI2CAddress currentAddress = MuxI2CAddress::FLOWEY;
@@ -10,7 +11,7 @@ void muxSelect(enum MuxI2CAddress address) {
   if (address == currentAddress) return;
   if (address > 3) return;
  
-  Wire.setClock(10000);  // Low speed mode
+  // Wire.setClock(I2C_CLOCK_SPEED);  // Low speed mode
 
   Wire.beginTransmission(PCAADDR);
   Wire.write(1 << address);
@@ -22,7 +23,7 @@ void muxSelect(enum MuxI2CAddress address) {
 /// @brief Read the READY pin on the I2C hot swap buffer to determine whether a peripheral is ready - NOT whether it is attached.
 /// @param address Which address to use
 /// @return True if the peripheral is attached
-bool muxIsPeripheralReady(enum MuxI2CAddress address) {
+bool muxIsPeripheralReady(enum MuxI2CAddress muxAddress, uint8_t i2cAddress) {
   // See https://cdn-learn.adafruit.com/assets/assets/000/103/421/original/tca4307.pdf - HIGH = ready, LOW = not ready
 
   // PinStatus pinStatus = digitalRead((pin_size_t) address + I2C_HOTSWAP_READY_GPIO_OFFSET);
@@ -32,8 +33,14 @@ bool muxIsPeripheralReady(enum MuxI2CAddress address) {
   // Serial.print(pinStatus == PinStatus::LOW);
   // Serial.print(" isHigh=");
   // Serial.println(pinStatus == PinStatus::HIGH);
+  if (muxAddress != MuxI2CAddress::CENTER && digitalRead((pin_size_t) muxAddress + I2C_HOTSWAP_READY_GPIO_OFFSET) == PinStatus::LOW) {
+    return false;
+  }
+  muxSelect(muxAddress);
 
-  return address == MuxI2CAddress::CENTER || digitalRead((pin_size_t) address + I2C_HOTSWAP_READY_GPIO_OFFSET) == PinStatus::HIGH;
+  // Ping the device
+  Wire.beginTransmission(i2cAddress);
+  return !Wire.endTransmission();
 }
 
 /// @brief Set up the I2C Hotswap READY pins

@@ -1,6 +1,8 @@
 #ifndef __MUX_H__
 #define __MUX_H__
 
+#include <cstdint>
+
 #define PCAADDR 0x70
 
 
@@ -23,7 +25,7 @@ enum MuxI2CAddress {
 };
 
 void muxSelect(enum MuxI2CAddress address);
-bool muxIsPeripheralReady(enum MuxI2CAddress address);
+bool muxIsPeripheralReady(enum MuxI2CAddress muxAddress, uint8_t i2cAddress);
 void muxSetup();
 
 #endif

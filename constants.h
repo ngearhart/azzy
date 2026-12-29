@@ -13,4 +13,6 @@
 // 20 seems maybe good - needs tuning
 #define ACC_TRIGGER_THRESHOLD 40
 
+#define I2C_CLOCK_SPEED 10000
+
 #endif
