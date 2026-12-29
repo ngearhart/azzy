@@ -10,6 +10,7 @@
 #include "leds.h"
 #include "mux.h"
 #include "haptic.h"
+#include "constants.h"
 
 Adafruit_seesaw ss;
 int32_t encoder_position;
@@ -99,6 +100,7 @@ void readRotary()
   else if (!isRotarySetup)
   {
     setupRotary();
+    delay(10);
   }
   if (isButtonPressed(SS_SWITCH_UP))
   {
@@ -153,12 +155,30 @@ void readRotary()
   }
 
   int32_t new_position = ss.getEncoderPosition();
+  if (new_position == 0x01000000) // I2C issue
+  {
+    
+    #ifdef DEBUG_SERIAL
+    DEBUG_SERIAL.println("Rotary - detected bad i2c message");
+    #endif
+    return;
+  }
   // did we move around?
   if (encoder_position != new_position)
   {
-    int8_t delta = new_position - encoder_position;
-    encoder_position = new_position; // and save for next round
+    int32_t delta = new_position - encoder_position;
 
+    #ifdef DEBUG_SERIAL
+    DEBUG_SERIAL.print("Rotary rotated - old=");
+    DEBUG_SERIAL.print(encoder_position);
+    DEBUG_SERIAL.print(" new=");
+    DEBUG_SERIAL.print(new_position);
+    DEBUG_SERIAL.print(" delta=");
+    DEBUG_SERIAL.println(delta);
+    #endif
+  
+    encoder_position = new_position; // and save for next round
+    
     if (modifyLedBrightness(delta * 4))
     {
       playHapticEffect(HAPTIC_MEDIUM_CLICK_60);

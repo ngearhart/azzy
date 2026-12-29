@@ -2,6 +2,7 @@
 #define __ACC_H__
 
 #include "mux.h"
+#include "constants.h"
 
 #define IMU_I2C_ADDRESS 0x18
 

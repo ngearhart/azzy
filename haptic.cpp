@@ -1,4 +1,5 @@
 #include "haptic.h"
+#include "constants.h"
 
 Adafruit_DRV2605 drv;
 

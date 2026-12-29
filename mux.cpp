@@ -10,14 +10,13 @@ enum MuxI2CAddress prevAddress = MuxI2CAddress::FLOWEY;
 void muxSelect(enum MuxI2CAddress address) {
   if (address == currentAddress) return;
   if (address > 3) return;
- 
-  // Wire.setClock(I2C_CLOCK_SPEED);  // Low speed mode
 
   Wire.beginTransmission(PCAADDR);
   Wire.write(1 << address);
   Wire.endTransmission();
   prevAddress = currentAddress;
   currentAddress = address;
+  delay(10); // Enhance stability - sometimes the I2C bus does not quite switch over when there is no delay, leading to malformed messages
 }
 
 /// @brief Read the READY pin on the I2C hot swap buffer to determine whether a peripheral is ready - NOT whether it is attached.
@@ -33,10 +32,10 @@ bool muxIsPeripheralReady(enum MuxI2CAddress muxAddress, uint8_t i2cAddress) {
   // DEBUG_SERIAL.print(pinStatus == PinStatus::LOW);
   // DEBUG_SERIAL.print(" isHigh=");
   // DEBUG_SERIAL.println(pinStatus == PinStatus::HIGH);
+  muxSelect(muxAddress);
   if (muxAddress != MuxI2CAddress::CENTER && digitalRead((pin_size_t) muxAddress + I2C_HOTSWAP_READY_GPIO_OFFSET) == PinStatus::LOW) {
     return false;
   }
-  muxSelect(muxAddress);
 
   // Ping the device
   Wire.beginTransmission(i2cAddress);
