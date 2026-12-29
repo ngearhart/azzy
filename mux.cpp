@@ -16,3 +16,18 @@ void muxSelect(enum MuxI2CAddress address) {
   prevAddress = currentAddress;
   currentAddress = address;
 }
+
+/// @brief Read the READY pin on the I2C hot swap buffer to determine whether a peripheral is attached.
+/// @param address Which address to use
+/// @return True if the peripheral is attached
+bool muxIsPeripheralReady(enum MuxI2CAddress address) {
+  // See https://cdn-learn.adafruit.com/assets/assets/000/103/421/original/tca4307.pdf - LOW = ready, HIGH = not ready
+  return address == MuxI2CAddress::CENTER || digitalRead((pin_size_t) address + I2C_HOTSWAP_READY_GPIO_OFFSET) == PinStatus::LOW;
+}
+
+/// @brief Set up the I2C Hotswap READY pins
+void muxSetup() {
+  pinMode(I2C_HOTSWAP_READY_GPIO_OFFSET, PinMode::INPUT_PULLUP);
+  pinMode(I2C_HOTSWAP_READY_GPIO_OFFSET + 1, PinMode::INPUT_PULLUP);
+  pinMode(I2C_HOTSWAP_READY_GPIO_OFFSET + 2, PinMode::INPUT_PULLUP);
+}

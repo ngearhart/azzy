@@ -3,6 +3,10 @@
 
 #define PCAADDR 0x70
 
+
+// This means that LEFT_ARM's READY pin is at GPIO 11, RIGHT_ARM 12, and FLOWEY 13 (CENTER has no buffer)
+#define I2C_HOTSWAP_READY_GPIO_OFFSET 11
+
 /// @brief The Multiplexer I2C address as plugged into the PCA9546 board
 enum MuxI2CAddress {        
     /// @brief The left arm; contains the left arm IMU and the rotary encoder
@@ -19,5 +23,7 @@ enum MuxI2CAddress {
 };
 
 void muxSelect(enum MuxI2CAddress address);
+bool muxIsPeripheralReady(enum MuxI2CAddress address);
+void muxSetup();
 
 #endif

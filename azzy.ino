@@ -15,6 +15,7 @@ void setup(void) {
   Serial.begin(9600);
   Serial.println("Setup starting");
   setupLeds();
+  muxSetup();
 
   modifyLedBrightness(INT8_MAX);
   pulseAllLeds();

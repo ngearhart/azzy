@@ -11,6 +11,7 @@ sensors_event_t prevEvent[4];
 
 // Corresponds to MuxI2CAddress
 Adafruit_LIS3DH imuSensor[4] = {Adafruit_LIS3DH(), Adafruit_LIS3DH(), Adafruit_LIS3DH(), Adafruit_LIS3DH()};
+bool imuSensorIsSetup[4] = {false, false, false, false};
 
 enum MuxI2CAddress sensorAddresses[3] = {MuxI2CAddress::CENTER, MuxI2CAddress::LEFT_ARM, MuxI2CAddress::RIGHT_ARM};
 
@@ -18,6 +19,8 @@ bool setupAccelerometer(enum MuxI2CAddress address)
 {
   Serial.print("Starting IMU at ");
   Serial.println(address);
+  if (!muxIsPeripheralReady(address))
+    return false;
   muxSelect(address);
   bool started = false;
   for (uint8_t i = 0; i < 10; i++)
@@ -31,7 +34,7 @@ bool setupAccelerometer(enum MuxI2CAddress address)
     { // change this to 0x19 for alternative i2c address
       Serial.print("Couldnt start IMU (trying again) at ");
       Serial.println(address);
-      delay(200);
+      delay(100);
     }
   }
   if (!started)
@@ -41,34 +44,9 @@ bool setupAccelerometer(enum MuxI2CAddress address)
   Serial.print("LIS3DH IMU initialized at ");
   Serial.println(address);
 
-  // lis.setRange(LIS3DH_RANGE_4_G);   // 2, 4, 8 or 16 G!
-
-  // Serial.print("Range = "); Serial.print(2 << lis.getRange());
-  // Serial.println("G");
-
   imuSensor[address].setPerformanceMode(LIS3DH_MODE_LOW_POWER);
-  // Serial.print("Performance mode set to: ");
-  // switch (lis.getPerformanceMode()) {
-  //   case LIS3DH_MODE_NORMAL: Serial.println("Normal 10bit"); break;
-  //   case LIS3DH_MODE_LOW_POWER: Serial.println("Low Power 8bit"); break;
-  //   case LIS3DH_MODE_HIGH_RESOLUTION: Serial.println("High Resolution 12bit"); break;
-  // }
-
   imuSensor[address].setDataRate(LIS3DH_DATARATE_10_HZ);
-  // Serial.print("Data rate set to: ");
-  // switch (lis.getDataRate()) {
-  //   case LIS3DH_DATARATE_1_HZ: Serial.println("1 Hz"); break;
-  //   case LIS3DH_DATARATE_10_HZ: Serial.println("10 Hz"); break;
-  //   case LIS3DH_DATARATE_25_HZ: Serial.println("25 Hz"); break;
-  //   case LIS3DH_DATARATE_50_HZ: Serial.println("50 Hz"); break;
-  //   case LIS3DH_DATARATE_100_HZ: Serial.println("100 Hz"); break;
-  //   case LIS3DH_DATARATE_200_HZ: Serial.println("200 Hz"); break;
-  //   case LIS3DH_DATARATE_400_HZ: Serial.println("400 Hz"); break;
-
-  //   case LIS3DH_DATARATE_POWERDOWN: Serial.println("Powered Down"); break;
-  //   case LIS3DH_DATARATE_LOWPOWER_5KHZ: Serial.println("5 Khz Low Power"); break;
-  //   case LIS3DH_DATARATE_LOWPOWER_1K6HZ: Serial.println("1.6 Khz Low Power"); break;
-  // }
+  imuSensorIsSetup[address] = true;
   return true;
 }
 
@@ -86,6 +64,15 @@ bool setupAccelerometers()
 
 void readAccelerometers(enum MuxI2CAddress address, int delayMs, void (*callback)(void))
 {
+  if (!muxIsPeripheralReady(address))
+  {
+    imuSensorIsSetup[address] = false;
+    return;
+  }
+  else if (!imuSensorIsSetup[address])
+  {
+    setupAccelerometer(address);
+  }
   muxSelect(address);
 
   sensors_event_t event;

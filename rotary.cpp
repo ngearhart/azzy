@@ -14,6 +14,7 @@
 Adafruit_seesaw ss;
 int32_t encoder_position;
 int32_t modifier;
+bool isRotarySetup = false;
 
 bool lastButtonState[8];
 bool buttonState[8];
@@ -22,22 +23,16 @@ uint32_t lastDebounceTime[8];
 bool setupRotary()
 {
   Serial.println("Looking for rotary");
+  if (!muxIsPeripheralReady(MuxI2CAddress::LEFT_ARM))
+    return false;
   muxSelect(MuxI2CAddress::LEFT_ARM);
 
   if (!ss.begin(SEESAW_ADDR))
   {
-    Serial.println("Couldn't find rotary on default address");
+    Serial.println("Couldn't find rotary");
     return false;
   }
   Serial.println("rotary started");
-  uint32_t version = ((ss.getVersion() >> 16) & 0xFFFF);
-  if (version != 5740)
-  {
-    Serial.print("Wrong firmware loaded? ");
-    Serial.println(version);
-    return false;
-  }
-  Serial.println("Found rotary 5740");
 
   ss.pinMode(SS_SWITCH_UP, INPUT_PULLUP);
   ss.pinMode(SS_SWITCH_DOWN, INPUT_PULLUP);
@@ -48,9 +43,7 @@ bool setupRotary()
   // get starting position
   encoder_position = ss.getEncoderPosition();
 
-  //   Serial.println("Turning on interrupts");
-  //   ss.enableEncoderInterrupt();
-  //   ss.setGPIOInterrupts((uint32_t)1 << SS_SWITCH_UP, 1);
+  isRotarySetup = true;
   return true;
 }
 
@@ -80,6 +73,12 @@ bool isButtonPressed(uint8_t buttonPin) {
 
 void readRotary()
 {
+  if (!muxIsPeripheralReady(MuxI2CAddress::LEFT_ARM)) {
+    isRotarySetup = false;
+    return;
+  } else if (!isRotarySetup) {
+    setupRotary();
+  }
   muxSelect(MuxI2CAddress::LEFT_ARM);
   if (isButtonPressed(SS_SWITCH_UP))
   {
