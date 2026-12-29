@@ -15,4 +15,6 @@
 
 #define I2C_CLOCK_SPEED 10000
 
+#define DEBUG_SERIAL Serial
+
 #endif

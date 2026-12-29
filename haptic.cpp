@@ -13,7 +13,9 @@ bool setupHaptic()
             started = true;
             break;
         }
-        Serial.println("Could not find Haptic DRV2605 (retrying)");
+#ifdef DEBUG_SERIAL
+        DEBUG_SERIAL.println("Could not find Haptic DRV2605 (retrying)");
+#endif
         delay(200);
     }
     if (!started)

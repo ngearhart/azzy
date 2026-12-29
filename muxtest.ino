@@ -29,23 +29,23 @@
 
 //     Wire.begin();
     
-//     Serial.begin(115200);
-//     Serial.println("\nPCAScanner ready!");
+//     DEBUG_SERIAL.begin(115200);
+//     DEBUG_SERIAL.println("\nPCAScanner ready!");
     
 //     for (uint8_t t=0; t<4; t++) {
 //       pcaselect(t);
-//       Serial.print("PCA Port #"); Serial.println(t);
+//       DEBUG_SERIAL.print("PCA Port #"); DEBUG_SERIAL.println(t);
 
 //       for (uint8_t addr = 0; addr<=127; addr++) {
 //         if (addr == PCAADDR) continue;
 
 //         Wire.beginTransmission(addr);
 //         if (!Wire.endTransmission()) {
-//           Serial.print("Found I2C 0x");  Serial.println(addr,HEX);
+//           DEBUG_SERIAL.print("Found I2C 0x");  DEBUG_SERIAL.println(addr,HEX);
 //         }
 //       }
 //     }
-//     Serial.println("\ndone");
+//     DEBUG_SERIAL.println("\ndone");
 // }
 
 // void loop() 

@@ -17,10 +17,14 @@ enum MuxI2CAddress sensorAddresses[3] = {MuxI2CAddress::CENTER, MuxI2CAddress::L
 
 bool setupAccelerometer(enum MuxI2CAddress address)
 {
-  Serial.print("Starting IMU at ");
-  Serial.println(address);
+  #ifdef DEBUG_SERIAL
+  DEBUG_SERIAL.print("Starting IMU at ");
+  DEBUG_SERIAL.println(address);
+  #endif
   if (!muxIsPeripheralReady(address, IMU_I2C_ADDRESS)) {
-    Serial.println("FAIL - Peripheral is not connected");
+    #ifdef DEBUG_SERIAL
+    DEBUG_SERIAL.println("FAIL - Peripheral is not connected");
+    #endif
     return false;
   }
   bool started = false;
@@ -33,8 +37,11 @@ bool setupAccelerometer(enum MuxI2CAddress address)
     }
     else
     { // change this to 0x19 for alternative i2c address
-      Serial.print("Couldnt start IMU (trying again) at ");
-      Serial.println(address);
+      
+  #ifdef DEBUG_SERIAL
+      DEBUG_SERIAL.print("Couldnt start IMU (trying again) at ");
+      DEBUG_SERIAL.println(address);
+  #endif
       delay(100);
     }
   }
@@ -42,8 +49,11 @@ bool setupAccelerometer(enum MuxI2CAddress address)
   {
     return false;
   }
-  Serial.print("LIS3DH IMU initialized at ");
-  Serial.println(address);
+  
+#ifdef DEBUG_SERIAL
+  DEBUG_SERIAL.print("LIS3DH IMU initialized at ");
+  DEBUG_SERIAL.println(address);
+#endif
 
   imuSensor[address].setPerformanceMode(LIS3DH_MODE_LOW_POWER);
   imuSensor[address].setDataRate(LIS3DH_DATARATE_10_HZ);
@@ -92,14 +102,16 @@ void readAccelerometers(enum MuxI2CAddress address, int delayMs, void (*callback
 
   if (dx > ACC_TRIGGER_THRESHOLD || dy > ACC_TRIGGER_THRESHOLD || dz > ACC_TRIGGER_THRESHOLD)
   {
-    Serial.print("Acc event addr=");
-    Serial.print(address);
-    Serial.print(" dx=");
-    Serial.print(dx);
-    Serial.print(" dy=");
-    Serial.print(dy);
-    Serial.print(" dz=");
-    Serial.println(dz);
+  #ifdef DEBUG_SERIAL
+    DEBUG_SERIAL.print("Acc event addr=");
+    DEBUG_SERIAL.print(address);
+    DEBUG_SERIAL.print(" dx=");
+    DEBUG_SERIAL.print(dx);
+    DEBUG_SERIAL.print(" dy=");
+    DEBUG_SERIAL.print(dy);
+    DEBUG_SERIAL.print(" dz=");
+    DEBUG_SERIAL.println(dz);
+  #endif
     callback();
   }
 }

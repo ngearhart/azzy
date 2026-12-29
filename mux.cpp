@@ -27,12 +27,12 @@ bool muxIsPeripheralReady(enum MuxI2CAddress muxAddress, uint8_t i2cAddress) {
   // See https://cdn-learn.adafruit.com/assets/assets/000/103/421/original/tca4307.pdf - HIGH = ready, LOW = not ready
 
   // PinStatus pinStatus = digitalRead((pin_size_t) address + I2C_HOTSWAP_READY_GPIO_OFFSET);
-  // Serial.print("PERIPHERAL READY CHECK pin= ");
-  // Serial.print((pin_size_t) address + I2C_HOTSWAP_READY_GPIO_OFFSET);
-  // Serial.print(" isLow=");
-  // Serial.print(pinStatus == PinStatus::LOW);
-  // Serial.print(" isHigh=");
-  // Serial.println(pinStatus == PinStatus::HIGH);
+  // DEBUG_SERIAL.print("PERIPHERAL READY CHECK pin= ");
+  // DEBUG_SERIAL.print((pin_size_t) address + I2C_HOTSWAP_READY_GPIO_OFFSET);
+  // DEBUG_SERIAL.print(" isLow=");
+  // DEBUG_SERIAL.print(pinStatus == PinStatus::LOW);
+  // DEBUG_SERIAL.print(" isHigh=");
+  // DEBUG_SERIAL.println(pinStatus == PinStatus::HIGH);
   if (muxAddress != MuxI2CAddress::CENTER && digitalRead((pin_size_t) muxAddress + I2C_HOTSWAP_READY_GPIO_OFFSET) == PinStatus::LOW) {
     return false;
   }

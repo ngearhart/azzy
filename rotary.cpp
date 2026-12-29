@@ -22,18 +22,30 @@ uint32_t lastDebounceTime[8];
 
 bool setupRotary()
 {
-  Serial.println("Looking for rotary");
-  if (!muxIsPeripheralReady(MuxI2CAddress::LEFT_ARM, SEESAW_ADDR)) {
-    Serial.println("FAIL - Left arm is not connected");
+
+#ifdef DEBUG_SERIAL
+  DEBUG_SERIAL.println("Looking for rotary");
+#endif
+  if (!muxIsPeripheralReady(MuxI2CAddress::LEFT_ARM, SEESAW_ADDR))
+  {
+#ifdef DEBUG_SERIAL
+    DEBUG_SERIAL.println("FAIL - Left arm is not connected");
+#endif
     return false;
   }
 
   if (!ss.begin(SEESAW_ADDR))
   {
-    Serial.println("Couldn't find rotary");
+
+#ifdef DEBUG_SERIAL
+    DEBUG_SERIAL.println("Couldn't find rotary");
+#endif
     return false;
   }
-  Serial.println("rotary started");
+
+#ifdef DEBUG_SERIAL
+  DEBUG_SERIAL.println("rotary started");
+#endif
 
   ss.pinMode(SS_SWITCH_UP, INPUT_PULLUP);
   ss.pinMode(SS_SWITCH_DOWN, INPUT_PULLUP);
@@ -48,21 +60,26 @@ bool setupRotary()
   return true;
 }
 
-bool isButtonPressed(uint8_t buttonPin) {
+bool isButtonPressed(uint8_t buttonPin)
+{
   uint32_t now = millis();
 
   bool reading = ss.digitalRead(buttonPin);
   // If the switch changed due to noise or pressing, reset the timer
-  if (reading != lastButtonState[buttonPin]) {
+  if (reading != lastButtonState[buttonPin])
+  {
     lastDebounceTime[buttonPin] = now;
   }
 
   // If the reading has stayed the same longer than the debounce delay, accept it
-  if ((now - lastDebounceTime[buttonPin]) > DEBOUNCE_DELAY) {
-    if (reading != buttonState[buttonPin]) {
+  if ((now - lastDebounceTime[buttonPin]) > DEBOUNCE_DELAY)
+  {
+    if (reading != buttonState[buttonPin])
+    {
       buttonState[buttonPin] = reading;
 
-      if (!buttonState[buttonPin]) {  // Pullup - false => pressed
+      if (!buttonState[buttonPin])
+      { // Pullup - false => pressed
         return true;
       }
     }
@@ -74,43 +91,64 @@ bool isButtonPressed(uint8_t buttonPin) {
 
 void readRotary()
 {
-  if (!muxIsPeripheralReady(MuxI2CAddress::LEFT_ARM, SEESAW_ADDR)) {
+  if (!muxIsPeripheralReady(MuxI2CAddress::LEFT_ARM, SEESAW_ADDR))
+  {
     isRotarySetup = false;
     return;
-  } else if (!isRotarySetup) {
+  }
+  else if (!isRotarySetup)
+  {
     setupRotary();
   }
   if (isButtonPressed(SS_SWITCH_UP))
   {
-    Serial.println("UP pressed - Setting LED brightness to max");
+
+#ifdef DEBUG_SERIAL
+    DEBUG_SERIAL.println("UP pressed - Setting LED brightness to max");
+#endif
     setLedBrightness(UINT8_MAX);
   }
   if (isButtonPressed(SS_SWITCH_DOWN))
   {
-    Serial.println("DOWN pressed - Setting LED brightness to 0");
+
+#ifdef DEBUG_SERIAL
+    DEBUG_SERIAL.println("DOWN pressed - Setting LED brightness to 0");
+#endif
     setLedBrightness(0);
   }
   if (isButtonPressed(SS_SWITCH_SELECT))
   {
     if (isInfinitePulseRunning())
     {
-      Serial.println("SELECT pressed - stopping infinite pulse");
+
+#ifdef DEBUG_SERIAL
+      DEBUG_SERIAL.println("SELECT pressed - stopping infinite pulse");
+#endif
       stopAnimation();
     }
     else
     {
-      Serial.println("SELECT pressed - starting infinite pulse");
+
+#ifdef DEBUG_SERIAL
+      DEBUG_SERIAL.println("SELECT pressed - starting infinite pulse");
+#endif
       startInfinitePulse();
     }
   }
   if (isButtonPressed(SS_SWITCH_LEFT))
   {
-    Serial.println("LEFT pressed!");
+
+#ifdef DEBUG_SERIAL
+    DEBUG_SERIAL.println("LEFT pressed!");
+#endif
     // playHapticEffect(HAPTIC_MEDIUM_CLICK_60);
   }
   if (isButtonPressed(SS_SWITCH_RIGHT))
   {
-    Serial.println("RIGHT pressed!");
+
+#ifdef DEBUG_SERIAL
+    DEBUG_SERIAL.println("RIGHT pressed!");
+#endif
     // playHapticEffect(HAPTIC_MEDIUM_CLICK_60);
   }
 

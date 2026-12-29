@@ -3,7 +3,7 @@
 #include <Adafruit_NeoPXL8.h>
 
 int8_t LED_PINS[8] = {
-    LEFT_ARM_LED_PIN,LEFT_SIDE_LED_PIN, RIGHT_ARM_LED_PIN, RIGHT_SIDE_LED_PIN, 20, 21, 22, 23};
+    LEFT_ARM_LED_PIN, LEFT_SIDE_LED_PIN, RIGHT_ARM_LED_PIN, RIGHT_SIDE_LED_PIN, 20, 21, 22, 23};
 
 // Up to 65535
 // 65535 / 8 => roughly 1 watt per meter
@@ -78,17 +78,23 @@ void setLedBrightness(uint8_t brightness)
 /// @return True if the change succeeded, False if out of bounds
 bool modifyLedBrightness(int16_t change)
 {
-    Serial.print("Modifying currentLedBrightness by ");
-    Serial.print(change);
-    Serial.print(" - currentBrightness=");
-    Serial.print(currentLedBrightness);
+#ifdef DEBUG_SERIAL
+    DEBUG_SERIAL.print("Modifying currentLedBrightness by ");
+    DEBUG_SERIAL.print(change);
+    DEBUG_SERIAL.print(" - currentBrightness=");
+    DEBUG_SERIAL.print(currentLedBrightness);
+#endif
     if (change + currentLedBrightness > UINT8_MAX || currentLedBrightness + change < 0)
     {
-        Serial.println(" out of bounds");
+#ifdef DEBUG_SERIAL
+        DEBUG_SERIAL.println(" out of bounds");
+#endif
         setLedBrightness(change + currentLedBrightness > 128 ? UINT8_MAX : 0);
         return false;
     }
-    Serial.print(" done - new brightness=");
+#ifdef DEBUG_SERIAL
+    DEBUG_SERIAL.print(" done - new brightness=");
+#endif
     // Cover the edge case of the LEDS being fully off
     if (change > 0 && currentLedBrightness + change < LED_LOW_BRIGHTNESS_CLAMP)
     {
@@ -98,18 +104,25 @@ bool modifyLedBrightness(int16_t change)
     {
         setLedBrightness((uint8_t)currentLedBrightness + change);
     }
-    Serial.println(currentLedBrightness);
+#ifdef DEBUG_SERIAL
+    DEBUG_SERIAL.println(currentLedBrightness);
+#endif
     return true;
 }
 
 void pulseLeds(enum LedPosition position)
 {
     uint32_t now = millis(); // Get time once at start of each frame
-    Serial.print("Pulsing LEDs - pos=");
-    Serial.print(position);
+
+#ifdef DEBUG_SERIAL
+    DEBUG_SERIAL.print("Pulsing LEDs - pos=");
+    DEBUG_SERIAL.print(position);
+#endif
     if (now > timeEnd[position])
     {
-        Serial.print(" with 0 start");
+#ifdef DEBUG_SERIAL
+        DEBUG_SERIAL.print(" with 0 start");
+#endif
         // If we are past time end, then reset everything
         timeStart[position] = now;
     }
@@ -123,7 +136,10 @@ void pulseLeds(enum LedPosition position)
         timeEnd[position] = now + PULSE_LENGTH * SPEED_FACTOR * 2;
         break;
     }
-    Serial.println("");
+
+#ifdef DEBUG_SERIAL
+    DEBUG_SERIAL.println("");
+#endif
 }
 
 void updateLeds(enum LedPosition position)
@@ -189,10 +205,13 @@ void startInfinitePulse()
 }
 
 /// @brief Stop the current animation
-void stopAnimation() {
+void stopAnimation()
+{
     uint32_t now = millis();
-    for (uint8_t i = 0; i < 4; i++) {
-        if (timeEnd[i] > now) {
+    for (uint8_t i = 0; i < 4; i++)
+    {
+        if (timeEnd[i] > now)
+        {
             timeEnd[i] = now + PULSE_LENGTH * SPEED_FACTOR;
         }
     }
@@ -200,7 +219,8 @@ void stopAnimation() {
 
 /// @brief Check if the infinite pulse is running
 /// @return Whether the infinite pulse is running
-bool isInfinitePulseRunning() {
+bool isInfinitePulseRunning()
+{
     return timeEnd[0] == UINT32_MAX && timeEnd[1] == UINT32_MAX && timeEnd[2] == UINT32_MAX && timeEnd[3] == UINT32_MAX;
 }
 
